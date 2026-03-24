@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>મારો સ્માર્ટ હિસાબ - Gajendrasinh Ataliya | Personal Finance Tracker</title>
+    <meta name="description" content="Gajendrasinh Ataliya દ્વારા બનાવેલ પર્સનલ ફાઈનાન્સ મેનેજર. તમારી આવક, જાવક, બેંક અને ક્રેડિટ કાર્ડનો હિસાબ રાખો.">
+    <meta name="keywords" content="Gajendrasinh Ataliya, Expense Tracker, Gujarati Finance Tool, Smart Hisab, Budget Manager, Monthly Expense Excel">
+    <meta name="author" content="Gajendrasinh Ataliya">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); position: relative; }
+        h2 { text-align: center; color: #1a73e8; margin-top: 0; }
+        
+        /* Dashboard Stats */
+        .dashboard { display: flex; justify-content: space-between; margin-bottom: 25px; gap: 15px; flex-wrap: wrap; }
+        .card { flex: 1; min-width: 200px; padding: 15px; border-radius: 12px; color: white; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .bg-bank { background: linear-gradient(135deg, #28a745, #1e7e34); }
+        .bg-cash { background: linear-gradient(135deg, #ffc107, #e0a800); color: #333; }
+        .bg-card { background: linear-gradient(135deg, #dc3545, #bd2130); }
+
+        /* Input Form */
+        .input-section { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #eee; }
+        input, select, button { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; }
+        button { cursor: pointer; font-weight: bold; transition: 0.3s; border: none; }
+        .btn-add { background: #1a73e8; color: white; grid-column: span 2; }
+        .btn-download { background: #34a853; color: white; margin-top: 15px; width: 100%; font-size: 16px; }
+        
+        /* Table Style */
+        .table-container { overflow-x: auto; margin-top: 25px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #eee; padding: 12px; text-align: left; }
+        th { background: #f1f3f4; color: #5f6368; }
+        .income { color: #28a745; font-weight: bold; }
+        .expense { color: #dc3545; font-weight: bold; }
+
+        /* Footer */
+        .footer { text-align: center; margin-top: 40px; padding: 20px; border-top: 1px solid #eee; font-size: 15px; color: #555; }
+        .footer span { color: #e25555; font-size: 20px; }
+        .name-brand { font-weight: bold; color: #1a73e8; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📊 પર્સનલ ફાઈનાન્સ મેનેજર</h2>
+
+    <div class="dashboard">
+        <div class="card bg-bank"><div>બેંક બેલેન્સ</div><h3 id="dispBank">₹0</h3></div>
+        <div class="card bg-cash"><div>રોકડ (Cash)</div><h3 id="dispCash">₹0</h3></div>
+        <div class="card bg-card"><div>ક્રેડિટ કાર્ડ વપરાશ</div><h3 id="dispCredit">₹0</h3></div>
+    </div>
+
+    <div style="margin-bottom: 20px; padding: 15px; background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; font-size: 14px;">
+        <strong>સેટિંગ્સ:</strong> 
+        બેંક: <input type="number" id="initBank" style="width: 100px; padding: 5px;"> 
+        રોકડ: <input type="number" id="initCash" style="width: 100px; padding: 5px;"> 
+        <button onclick="setInitialBalance()" style="padding: 5px 15px; background: #444; color: white;">સેટ કરો</button>
+    </div>
+
+    <div class="input-section">
+        <input type="date" id="date">
+        <input type="text" id="description" placeholder="ખર્ચની વિગત">
+        <input type="number" id="amount" placeholder="રકમ (₹)">
+        <select id="type">
+            <option value="Expense">💸 જાવક (Expense)</option>
+            <option value="Income">💰 આવક (Income)</option>
+        </select>
+        <select id="paymentMethod">
+            <option value="Bank">🏦 Bank Account</option>
+            <option value="Cash">💵 Cash (રોકડ)</option>
+            <option value="Credit Card">💳 Credit Card</option>
+        </select>
+        <button class="btn-add" onclick="addData()">એન્ટ્રી સેવ કરો</button>
+    </div>
+
+    <button class="btn-download" onclick="downloadExcel()">📥 એક્ષેલ (Excel) રિપોર્ટ ડાઉનલોડ કરો</button>
+
+    <div class="table-container">
+        <table id="recordTable">
+            <thead>
+                <tr><th>તારીખ</th><th>વિગત</th><th>માધ્યમ</th><th>રકમ</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        Created with <span>❤️</span> by <br>
+        <a href="#" class="name-brand">Gajendrasinh Ataliya</a>
+    </div>
+</div>
+
+<script>
+    let records = JSON.parse(localStorage.getItem('smartHisab')) || [];
+    let balances = JSON.parse(localStorage.getItem('myBalances')) || { bank: 0, cash: 0, credit: 0 };
+
+    window.onload = updateUI;
+
+    function setInitialBalance() {
+        balances.bank = parseFloat(document.getElementById('initBank').value) || 0;
+        balances.cash = parseFloat(document.getElementById('initCash').value) || 0;
+        saveAndRefresh();
+        alert("બેલેન્સ અપડેટ થઈ ગયું છે!");
+    }
+
+    function addData() {
+        const date = document.getElementById('date').value;
+        const desc = document.getElementById('description').value;
+        const amt = parseFloat(document.getElementById('amount').value);
+        const type = document.getElementById('type').value;
+        const method = document.getElementById('paymentMethod').value;
+
+        if(!date || !amt || !desc) return alert("વિગતો ભરો!");
+
+        if(type === "Expense") {
+            if(method === "Bank") balances.bank -= amt;
+            else if(method === "Cash") balances.cash -= amt;
+            else if(method === "Credit Card") balances.credit += amt;
+        } else {
+            if(method === "Bank") balances.bank += amt;
+            else if(method === "Cash") balances.cash += amt;
+        }
+
+        records.push({ Date: date, Description: desc, Method: method, Amount: amt, Type: type });
+        saveAndRefresh();
+        document.getElementById('description').value = '';
+        document.getElementById('amount').value = '';
+    }
+
+    function saveAndRefresh() {
+        localStorage.setItem('smartHisab', JSON.stringify(records));
+        localStorage.setItem('myBalances', JSON.stringify(balances));
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('dispBank').innerText = "₹" + balances.bank.toLocaleString('en-IN');
+        document.getElementById('dispCash').innerText = "₹" + balances.cash.toLocaleString('en-IN');
+        document.getElementById('dispCredit').innerText = "₹" + balances.credit.toLocaleString('en-IN');
+        const tbody = document.querySelector("#recordTable tbody");
+        tbody.innerHTML = "";
+        records.slice().reverse().forEach(r => {
+            tbody.innerHTML += `<tr><td>${r.Date}</td><td>${r.Description}</td><td>${r.Method}</td><td class="${r.Type === 'Income' ? 'income' : 'expense'}">${r.Type === 'Income' ? '+' : '-'}${r.Amount}</td></tr>`;
+        });
+    }
+
+    function downloadExcel() {
+        const ws = XLSX.utils.json_to_sheet(records);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Hisab");
+        XLSX.writeFile(wb, "Hishab_Report.xlsx");
+    }
+</script>
+</body>
+</html>
